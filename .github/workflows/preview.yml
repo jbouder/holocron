@@ -83,7 +83,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          bunx cf deploy --prebuilt | tee deploy.log
+          bunx cf deploy --prebuilt 2>&1 | tee deploy.log
           url=$(grep -oE "https://$WORKER_NAME\.[a-z0-9.-]+\.workers\.dev" deploy.log | head -n 1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Comment the preview URL
