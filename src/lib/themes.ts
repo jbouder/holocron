@@ -9,12 +9,7 @@
  */
 
 export type ThemeId =
-  | 'system'
-  | 'light'
-  | 'dark'
-  | 'dagobah'
-  | 'tatooine'
-  | 'kamino';
+  'system' | 'light' | 'dark' | 'dagobah' | 'tatooine' | 'kamino';
 
 export interface ThemeOption {
   id: ThemeId;
