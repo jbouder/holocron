@@ -23,6 +23,6 @@
     "./**/*.ts",
     "../worker",
     "../shared",
-    "../worker-configuration.d.ts"
+    "../.cloudflare/types/index.d.ts"
   ]
 }

@@ -118,9 +118,9 @@ board, 20 ops per second per connection, 10 board creations per minute per IP.
 ## Run it yourself
 
 See **[docs/self-hosting.md](docs/self-hosting.md)**. Short version: a
-Cloudflare account, `bun install`, `npx wrangler login`, `npm run deploy`.
+Cloudflare account, `bun install`, `npx cf auth login`, `npm run deploy`.
 Change the reset time with the `RESET_TZ` and `RESET_HOUR` vars in
-`wrangler.jsonc`.
+`cloudflare.config.ts`.
 
 Also: [docs/architecture.md](docs/architecture.md) for how it fits together,
 [docs/security.md](docs/security.md) for the threat model and review, and
@@ -147,7 +147,7 @@ npm test             # type-gen + vitest (reducer, reset-time math, DO lifecycle
 npm run e2e          # playwright + axe: a live retro in two browsers, privacy, keyboard, a11y
 npm run check        # biome
 npm run build        # types + tsc + vite build (client + worker)
-npm run deploy       # build + wrangler deploy
+npm run deploy       # build + cf deploy
 ```
 
 Copy `.dev.vars.example` to `.dev.vars` and set `DEV_BOARD_TTL_SECONDS=60` to

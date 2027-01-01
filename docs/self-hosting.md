@@ -26,25 +26,23 @@ deletes all of its storage, so an idle deployment holds nothing.
 git clone https://github.com/jbouder/holocron
 cd holocron
 bun install
-npx wrangler login        # opens the browser once
-npm run deploy            # builds, then `wrangler deploy`
+npx cf auth login         # opens the browser once
+npm run deploy            # builds, then `cf deploy --prebuilt`
 ```
 
 The first deploy prints a `*.workers.dev` URL. Open it; you have a Holocron.
 
-`wrangler deploy` reads `wrangler.jsonc` at the repository root. The Vite
-plugin writes the final config and bundle under `dist/` and points wrangler at
-it, so no `--config` flag is needed.
+The Worker is configured in `cloudflare.config.ts` at the repository root. The
+Vite plugin writes the final config and bundle under `.cloudflare/output/`, and
+`cf deploy --prebuilt` uploads that.
 
 ## Change when boards are wiped
 
-The reset time is two variables in `wrangler.jsonc`:
+The reset time is two variables under `env` in `cloudflare.config.ts`:
 
-```jsonc
-"vars": {
-  "RESET_TZ": "America/New_York",   // any IANA time zone
-  "RESET_HOUR": "6"                  // 0–23 in that zone
-}
+```ts
+RESET_TZ: bindings.text('America/New_York'), // any IANA time zone
+RESET_HOUR: bindings.text('6'), // 0–23 in that zone
 ```
 
 Edit and redeploy. New boards pick up the new schedule; boards created before
@@ -54,10 +52,11 @@ read the live value from `/api/config`, so the copy stays correct.
 ## Custom domain
 
 In the Cloudflare dashboard: Workers & Pages → holocron → Settings → Domains &
-Routes → Add → Custom domain. Or add to `wrangler.jsonc`:
+Routes → Add → Custom domain. Or add to `worker` in
+`cloudflare.config.ts`:
 
-```jsonc
-"routes": [{ "pattern": "retro.example.com", "custom_domain": true }]
+```ts
+domains: ['retro.example.com'],
 ```
 
 WebSockets work on custom domains without extra configuration.
@@ -75,7 +74,7 @@ Three workflows:
   `main`, and deploys exactly that commit. Run it by hand (Actions → Deploy →
   Run workflow on `main`) to re-deploy the current `main` without re-running
   CI, for example after rotating the Cloudflare token or changing a var in
-  `wrangler.jsonc`.
+  `cloudflare.config.ts`.
 - `.github/workflows/preview.yml` deploys each pull request from a branch in
   this repository as its own Worker (see [Pull request previews](#pull-request-previews)).
 
@@ -110,7 +109,7 @@ named `holocron-pr-<number>` on your `workers.dev` subdomain:
 
 - Opening, pushing to or reopening the PR builds it and deploys that Worker,
   then posts the URL as one PR comment that later pushes update.
-- Closing or merging the PR deletes the Worker (`wrangler delete --force`) and
+- Closing or merging the PR deletes the Worker (`cf workers delete --force`) and
   says so in the comment.
 - A preview has its own Durable Object namespace, so its boards are separate
   from production's and are wiped on the same schedule. Board creation uses
@@ -124,7 +123,7 @@ code with that token, so keep push access to people you would trust with a
 deploy. To turn previews off, disable the workflow (Actions → Preview → ⋯ →
 Disable workflow) or delete `.github/workflows/preview.yml`. If a preview
 Worker is ever left behind, delete it with
-`npx wrangler delete holocron-pr-<number>`.
+`npx cf workers delete holocron-pr-<number>`.
 
 ### Dependency updates
 
@@ -152,15 +151,15 @@ npm run dev
 
 `npm run dev` runs Vite with the Cloudflare plugin: the Worker and the Durable
 Object run locally in Miniflare with hot reload, state persisted under
-`.wrangler/`. Open two browser tabs on the same board to see live sync.
+`.cloudflare/`. Open two browser tabs on the same board to see live sync.
 
 Set `DEV_BOARD_TTL_SECONDS=60` in `.dev.vars` to make new boards expire a
 minute after creation so you can watch the wipe.
 
 ## Observability
 
-- `npm run tail` streams live logs (`wrangler tail`).
-- `observability.enabled` is on in `wrangler.jsonc`, so Workers Logs in the
+- `npm run tail` streams live logs (`cf observability tail`).
+- `observability.enabled` is on in `cloudflare.config.ts`, so Workers Logs in the
   dashboard keeps recent invocations.
 - The Worker logs one JSON line per failed request. Normal traffic is not
   logged by the app.
@@ -175,7 +174,7 @@ Redeploying starts clean.
 ## Turnstile on board creation (optional)
 
 Creating a board needs no account, so the only guard by default is the
-per-IP rate limit (10 boards a minute, `CREATE_LIMITER` in `wrangler.jsonc`).
+per-IP rate limit (10 boards a minute, `CREATE_LIMITER` in `cloudflare.config.ts`).
 Looking a board up by code (joining, the socket, exports) has its own,
 looser limit (300 a minute, `PROBE_LIMITER`). Raise it if a large team
 shares one address.
@@ -186,19 +185,16 @@ on the home page's Create button. Joining a board is never affected.
 1. Dashboard → Turnstile → Add widget. Add your hostname (and `localhost` if
    you want it in development), mode **Managed**. Copy the site key and the
    secret key.
-2. Put the site key in `wrangler.jsonc`:
+2. Put the site key in `cloudflare.config.ts`:
 
-   ```jsonc
-   "vars": {
-     // ...
-     "TURNSTILE_SITE_KEY": "0x4AAAAAAA..."
-   }
+   ```ts
+   TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAA...'),
    ```
 
 3. Store the secret as a Worker secret (it is never committed):
 
    ```bash
-   npx wrangler secret put TURNSTILE_SECRET_KEY
+   npx wrangler@4 secret put TURNSTILE_SECRET_KEY --name holocron
    ```
 
 4. `npm run deploy`.
@@ -224,7 +220,7 @@ checked by it. See [data-retention.md](data-retention.md).
 
 All in `shared/limits.ts`: cards per board, columns, participants, card
 length, votes range, timer range, ops per second. The create rate limit is in
-`wrangler.jsonc` under `ratelimits`.
+`cloudflare.config.ts` under `env`.
 
 ## Updating
 
@@ -234,9 +230,10 @@ bun install
 npm run deploy
 ```
 
-Durable Object migrations are declared in `wrangler.jsonc`. The current
-version has one (`v1`, `new_sqlite_classes`). If a future version adds a
-migration tag, deploying applies it.
+Durable Object classes are declared under `exports` in
+`cloudflare.config.ts`. Deploying creates a new one or keeps the existing
+one with its data; a Worker first deployed from the old `wrangler.jsonc`
+(migration tag `v1`) carries over as it is.
 
 ## Link previews
 

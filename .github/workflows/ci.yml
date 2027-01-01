@@ -33,7 +33,7 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
-      - run: bunx wrangler types
+      - run: bunx cf workers types
       - run: bunx biome ci .
       - run: bunx tsc -b
       - run: bunx vite build

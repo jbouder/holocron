@@ -92,11 +92,11 @@ fails on Vitest 4.1 peers).
 ```bash
 bun install
 npm run dev          # Vite + Worker + DO locally (Miniflare)
-npm test             # wrangler types + vitest (runs in workerd)
+npm test             # cf workers types + vitest (runs in workerd)
 npm run e2e          # playwright: build, vite preview, browser suite (CI runs this)
 npm run check        # biome check --write
-npm run build        # wrangler types + tsc -b + vite build
-npm run deploy       # build + wrangler deploy
+npm run build        # cf workers types + tsc -b + vite build
+npm run deploy       # build + cf deploy
 ```
 
 Run `npm run check && npm run build && npm test` before finishing any change.
@@ -107,6 +107,6 @@ spec on every pull request, and that is the gate. Verify UI changes in the
 browser with two tabs on the same board too; add an e2e spec when a flow is
 worth keeping.
 
-Each e2e run leaves its boards in the local Worker's state, `.wrangler/state`,
+Each e2e run leaves its boards in the local Worker's state, `.cloudflare/state`,
 for good. If the build gets slow, delete that folder: it is local dev data
 only, and the next run recreates it.
