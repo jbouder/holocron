@@ -6,7 +6,7 @@
       "name": "holocron",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
-        "@fontsource-variable/jetbrains-mono": "^5.3.0",
+        "@fontsource-variable/jetbrains-mono": "^6.0.1",
         "@fontsource-variable/oxanium": "^6.0.0",
         "@mlc-ai/web-llm": "^0.2.89",
         "@phosphor-icons/react": "^2.1.10",
@@ -214,7 +214,7 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.0", "", {}, "sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw=="],
+    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.1", "", {}, "sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg=="],
 
     "@fontsource-variable/oxanium": ["@fontsource-variable/oxanium@6.0.0", "", {}, "sha512-OoRDn1DBycGV7Ys9vG7Y3qmYi/M14sUnfHJr1XSnPi8PyFNu5BBTF9xlirFro3ZeQ7JPuGvLaohdtrc0GQ/7ig=="],
 
