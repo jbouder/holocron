@@ -1,7 +1,7 @@
 import type { BoardObject } from './board';
 
 /**
- * `wrangler types` writes the global `Env` from wrangler.jsonc, but it cannot
+ * `cf workers types` writes the global `Env` from cloudflare.config.ts, but it cannot
  * know the Durable Object's class, the optional dev-only variable, or that
  * the Turnstile var is any string (it is generated as the literal "").
  */
@@ -12,6 +12,6 @@ export interface Bindings
   DEV_BOARD_TTL_SECONDS?: string;
   /** Public Turnstile site key (a var). Empty or unset: Turnstile is off. */
   TURNSTILE_SITE_KEY?: string;
-  /** Turnstile secret (`wrangler secret put`). Needed with the site key. */
+  /** Turnstile secret (see docs/self-hosting.md). Needed with the site key. */
   TURNSTILE_SECRET_KEY?: string;
 }

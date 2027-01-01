@@ -17,7 +17,7 @@ export { BoardObject } from './board';
 
 /**
  * The Worker only routes. Static assets are served before it runs (except
- * for /api and /ws, see wrangler.jsonc), and every board lives in its own
+ * for /api and /ws, see cloudflare.config.ts), and every board lives in its own
  * Durable Object.
  */
 

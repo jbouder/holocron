@@ -174,7 +174,7 @@ describe('Turnstile enabled', () => {
         }) as Request<unknown, IncomingRequestCfProperties>,
         enabled,
       );
-    // CREATE_LIMITER allows 10 per minute (wrangler.jsonc). The local limiter
+    // CREATE_LIMITER allows 10 per minute (cloudflare.config.ts). The local limiter
     // counts in windows aligned to the wall clock, so a run that straddles a
     // minute boundary splits its requests across two windows. Sending twice
     // the limit plus one guarantees one window overflows wherever the

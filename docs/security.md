@@ -285,7 +285,7 @@ Every `uses:` in `.github/workflows/*.yml` is pinned to a full commit SHA,
 with the release it points to in a trailing `# vX.Y.Z` comment (fixed in
 [#93](https://github.com/jbouder/holocron/issues/93)). A tag can be
 repointed by whoever controls the action's repository; a SHA can't. This
-matters most in the deploy and preview jobs, where `wrangler-action` gets
+matters most in the deploy and preview jobs, where `cf deploy` gets
 `CLOUDFLARE_API_TOKEN`: any earlier action in the same job (`checkout`,
 `setup-bun`, `cache`) runs on the same runner and could tamper with that
 step, so all of them are pinned. Dependabot's monthly `github-actions`
