@@ -19,8 +19,7 @@ export function turnstileSiteKey(env: Bindings): string | null {
 }
 
 export type TurnstileResult =
-  | { ok: true }
-  | { ok: false; status: 400 | 403 | 503; error: string };
+  { ok: true } | { ok: false; status: 400 | 403 | 503; error: string };
 
 interface SiteverifyResponse {
   success: boolean;
