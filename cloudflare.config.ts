@@ -1,6 +1,6 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   worker: {
     name: 'holocron',
     entrypoint: './worker/index.ts',
@@ -45,8 +45,17 @@ export default defineConfig({
       // it on, put the widget's site key here and its secret in a Worker
       // secret named TURNSTILE_SECRET_KEY. See docs/self-hosting.md.
       TURNSTILE_SITE_KEY: bindings.text(''),
+
+      // `npm run dev` only, never in a build: the values .dev.vars may set.
+      // The Vite plugin reads that file only for bindings declared as secrets
+      // (see .dev.vars.example).
+      ...(mode === 'development' && {
+        DEV_BOARD_TTL_SECONDS: bindings.secret(),
+        TURNSTILE_SITE_KEY: bindings.secret(),
+        TURNSTILE_SECRET_KEY: bindings.secret(),
+      }),
     },
 
     observability: { enabled: true },
   },
-});
+}));
